@@ -24,7 +24,10 @@ from sqlalchemy.orm import mapped_column as col
 if os.getenv("APP_ENV") != "test":
     load_dotenv()
 PROD = os.getenv("APP_ENV") == "production"
-HOME = Path(os.getenv("DATA_DIR", Path.home() / ".examsentinel"))
+# Serverless runtimes have a read-only home directory. Their temporary folder
+# is suitable only for a development fallback; production must use Postgres.
+default_home = "/tmp/examsentinel" if os.getenv("VERCEL") else Path.home() / ".examsentinel"
+HOME = Path(os.getenv("DATA_DIR", default_home))
 HOME.mkdir(parents=True, exist_ok=True)
 URL = os.getenv("DATABASE_URL") or f"sqlite:///{(HOME / 'sentinel.db').as_posix()}"
 # Most managed Postgres providers expose a plain postgresql:// URL. This

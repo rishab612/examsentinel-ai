@@ -95,7 +95,7 @@ async def guard(request: Request, call_next):
         "127.0.0.1",
         "::1",
         "testserver",
-    ):
+    ) and path.startswith("/api/"):
         return JSONResponse({"detail": "Local mode only"}, 403)
     if path.startswith("/api/"):
         special = (
