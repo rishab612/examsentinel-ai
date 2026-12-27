@@ -1,0 +1,98 @@
+name: examsentinel
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sentinel_owner
+      POSTGRES_DB: sentinel
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?set DB_OWNER_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sentinel_owner", "-d", "sentinel"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  migrate:
+    build: .
+    command: python -m ops.provision
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinel_owner:${DB_OWNER_PASSWORD}@db/sentinel
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set DB_APP_PASSWORD}
+      EVIDENCE_KEY: ${EVIDENCE_KEY:?set EVIDENCE_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    build: .
+    environment:
+      APP_ENV: production
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set HTTPS origin}
+      DATABASE_URL: postgresql+psycopg://sentinel_app:${DB_APP_PASSWORD}@db/sentinel
+      EVIDENCE_KEY: ${EVIDENCE_KEY}
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM}
+      STRIPE_KEY: ${STRIPE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PROFESSIONAL: ${STRIPE_PROFESSIONAL:-}
+      STRIPE_BUSINESS: ${STRIPE_BUSINESS:-}
+      STRIPE_ENTERPRISE: ${STRIPE_ENTERPRISE:-}
+      RAZORPAY_KEY: ${RAZORPAY_KEY:-}
+      RAZORPAY_SECRET: ${RAZORPAY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_PROFESSIONAL: ${RAZORPAY_PROFESSIONAL:-}
+      RAZORPAY_BUSINESS: ${RAZORPAY_BUSINESS:-}
+      RAZORPAY_ENTERPRISE: ${RAZORPAY_ENTERPRISE:-}
+      RAZORPAY_CYCLES: ${RAZORPAY_CYCLES:-12}
+      STUN_URL: ${STUN_URL:-}
+      TURN_URL: ${TURN_URL:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+      RUNNER_URL: ${RUNNER_URL:-}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+      RUNNER_LANGUAGES: '${RUNNER_LANGUAGES:-}'
+      RUNNER_ISOLATION_VERIFIED: ${RUNNER_ISOLATION_VERIFIED:-no}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 20s
+      retries: 5
+      timeout: 5s
+  edge:
+    image: nginx:stable-alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./ops/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${TLS_DIR:?set TLS_DIR}:/etc/nginx/tls:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+  backup:
+    image: postgres:17
+    environment:
+      PGHOST: db
+      PGDATABASE: sentinel
+      PGUSER: sentinel_owner
+      PGPASSWORD: ${DB_OWNER_PASSWORD}
+    volumes:
+      - ${BACKUP_DIR:?set BACKUP_DIR}:/backups
+      - ./ops/backup.sh:/backup.sh:ro
+    command: ["sh", "/backup.sh"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  pgdata: {}

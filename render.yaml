@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: examsentinel-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    dockerCommand: >-
+      /bin/sh -c 'python ops/provision.py && exec python -m uvicorn backend.main:app
+      --host 0.0.0.0 --port 8000 --no-access-log --proxy-headers
+      --forwarded-allow-ips=*'
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: DB_APP_USER
+        value: examsentinel_runtime
+      - key: DB_APP_PASSWORD
+        sync: false
+      - key: EVIDENCE_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false

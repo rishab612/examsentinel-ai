@@ -1,0 +1,22 @@
+.practice-page{min-height:100dvh;background:var(--bg);padding:20px max(5%,calc((100% - 720px)/2))}
+.practice-content{margin:36px auto}
+.practice-content summary{cursor:pointer}
+.practice-content details[open] summary{margin-bottom:18px}
+.practice-content label input,.examPage textarea{font-size:16px}
+.practice-content label input{letter-spacing:.12em}
+.examPage .bar .tag{font-variant-numeric:tabular-nums}
+.examPage .prompt, .practice-content h3{line-height:1.45}
+@media(max-width:600px){
+.practice-content h2,.examPage .prompt{font-size:1.13rem}
+.practice-content .primary,dialog .primary{width:100%;min-height:46px}
+.examPage .bar>div:first-child p{display:none}
+.examPage .bar>div:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.examPage .bar .row{font-size:12px;gap:6px}
+.examPage .bar svg{width:16px}
+.examPage .bar{padding:8px 12px;gap:4px}
+.examLayout{padding:14px 0}
+.examLayout>.stack:first-child>.panel{gap:16px}
+.examLayout .panel button{padding:11px 12px}
+.examLayout .panel textarea{min-height:9rem;height:29dvh}
+.practice-content .detail small{overflow-wrap:anywhere}
+}

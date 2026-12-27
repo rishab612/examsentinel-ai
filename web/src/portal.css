@@ -1,0 +1,379 @@
+.auth,
+.workspace,
+.examPage {
+  min-height: 100dvh;
+  background: var(--bg);
+}
+.auth {
+  padding: 32px 6%;
+}
+.authcard {
+  max-width: 480px;
+  margin: 42px auto;
+  padding: clamp(20px, 4vw, 38px);
+}
+.authcard h1 {
+  font-size: 29px;
+}
+.bigicon,
+.avatar {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  width: 46px;
+  border-radius: 14px;
+  color: var(--blue);
+  background: var(--light);
+}
+.avatar {
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+  font-weight: 650;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--surface);
+  padding: 25px 16px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.side .brand {
+  font-size: 20px;
+  gap: 7px;
+}
+.side .brand img {
+  width: 29px;
+  height: 34px;
+}
+.side nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+.side nav a,
+.org {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 510;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.side nav svg {
+  width: 19px;
+  height: 19px;
+}
+.org {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--bg);
+  font-weight: 600;
+}
+.side nav a.active {
+  background: var(--light);
+  color: var(--blue);
+  font-weight: 650;
+}
+.side > .navlink {
+  padding-left: 14px;
+  gap: 14px;
+}
+.bar {
+  padding: 14px 4%;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+}
+.bar a {
+  color: var(--ink);
+}
+.bar .avatar {
+  color: var(--blue);
+}
+.bar span {
+  color: var(--muted);
+}
+.content {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 34px 4%;
+  gap: 24px;
+}
+.content h1 {
+  font-size: 32px;
+}
+.content h2 {
+  font-size: 22px;
+}
+.stat {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 530;
+}
+.stat b {
+  display: block;
+  font-size: clamp(20px, 2.2vw, 34px);
+  color: var(--ink);
+  letter-spacing: -0.05em;
+  margin-top: 12px;
+}
+a.stat:hover {
+  border-color: var(--blue);
+}
+.tag {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  border-radius: 7px;
+  background: var(--light);
+  padding: 5px 10px;
+}
+.row > select,
+.row > input,
+.search {
+  width: auto;
+  max-width: 100%;
+}
+.search {
+  width: min(100%, 280px);
+}
+.picklist,
+.timeline {
+  max-height: 330px;
+  overflow: auto;
+  padding: 6px;
+}
+.notice {
+  border-left: 3px solid var(--blue);
+  background: var(--light);
+  padding: 16px;
+  border-radius: 6px;
+}
+.notice p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.panel p,
+.prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+progress {
+  height: 12px;
+  accent-color: var(--blue);
+  width: 100%;
+}
+video {
+  display: block;
+  background: #111b33;
+  max-width: 100%;
+  width: 100%;
+  border-radius: 10px;
+  max-height: 350px;
+}
+.examLayout {
+  width: min(94%, 1300px);
+  padding: 32px 0;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+}
+.examLayout > .stack:first-child > .panel {
+  padding: clamp(20px, 3vw, 42px);
+  gap: 24px;
+}
+.prompt {
+  line-height: 1.55;
+}
+.code,
+code {
+  font-family: Consolas, monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.answer {
+  padding: 16px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 470;
+}
+.chosen,
+.answer:hover {
+  background: var(--light);
+  border-color: var(--blue);
+}
+.palette {
+  min-width: 42px;
+}
+.palette.visited {
+  background: var(--line);
+}
+.palette.answered {
+  background: #d2f9eb;
+  color: #006946;
+}
+.flagged,
+[aria-pressed="true"] {
+  border-color: #bd7811;
+}
+.palette[aria-current="true"] {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.chat {
+  max-height: 245px;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+}
+.chatbar {
+  display: flex;
+  gap: 6px;
+}
+.chatbar input {
+  flex: 1;
+}
+.chatbar button {
+  padding: 8px 11px;
+}
+.bar .tag {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.error {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .workspace {
+    display: block;
+  }
+  .side {
+    display: none;
+  }
+  .side.open {
+    display: flex;
+    position: fixed;
+    left: 0;
+    width: 265px;
+    z-index: 10;
+    box-shadow: var(--shadow);
+  }
+  .side.open .brand {
+    font-size: 18px;
+  }
+  .bar .mobile,
+  .side .mobile {
+    display: inline-flex;
+  }
+  .examLayout {
+    grid-template-columns: 1fr;
+  }
+  .content {
+    padding: 24px 5%;
+  }
+  .bar .row {
+    gap: 7px;
+  }
+  .content .grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .bar {
+    font-size: 12px;
+  }
+  .bar > .row > span:last-child {
+    display: none;
+  }
+  .content .panel button {
+    padding: 8px 12px;
+  }
+  .content .stat {
+    padding: 16px;
+  }
+  .content h1 {
+    font-size: 26px;
+  }
+  .content h2 {
+    font-size: 20px;
+  }
+  .auth {
+    padding: 24px 4%;
+  }
+  .authcard {
+    margin: 25px auto;
+  }
+  .examPage .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+@media print {
+  body:has(dialog[open]) {
+    overflow: visible;
+  }
+  body:has(dialog[open]) #root {
+    visibility: hidden;
+  }
+  dialog[open] {
+    visibility: visible;
+    width: 100% !important;
+    max-height: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: visible;
+    border: 0;
+  }
+  dialog::backdrop {
+    background: none;
+  }
+  dialog button,
+  dialog form {
+    display: none;
+  }
+  .panel {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+.certificate {
+  text-align: center;
+  align-items: center;
+  padding: 60px 6%;
+  border: double 5px var(--blue);
+}
+.certificate > svg {
+  color: var(--blue);
+}
+@media print {
+  .certificate button {
+    display: none;
+  }
+}
+.editor {
+  height: 380px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
