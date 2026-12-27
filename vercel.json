@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "PYTHONPATH=. python ops/provision.py && npm --prefix web ci --no-audit --no-fund && npm --prefix web run build",
+  "buildCommand": "if [ -n \"$MIGRATION_DATABASE_URL\" ]; then PYTHONPATH=. python ops/provision.py; fi && npm --prefix web ci --no-audit --no-fund && npm --prefix web run build",
   "outputDirectory": "web/dist",
   "functions": {
     "app.py": {
