@@ -47,10 +47,12 @@ function Setup({
   p,
   close,
   resume,
+  existing,
 }: {
   p: Row;
   close: () => void;
   resume?: (d: Devices) => void;
+  existing?: Devices;
 }) {
   const { me } = useApp();
   const devices = useRef<Devices>({}),
@@ -58,13 +60,20 @@ function Setup({
   const [agree, consent] = useState(false),
     [checked, check] = useState(false),
     [quality, result] = useState<Row>(),
-    [shared, share] = useState(false),
+    [shared, share] = useState(
+      () => !!existing?.screen && status({ screen: existing.screen }).screen,
+    ),
     [busy, work] = useState(false);
   const media = p.level !== "Basic",
     advanced = ["Advanced", "Ultra"].includes(p.level);
   const retention = me!.org.retention;
   const cleanup = () => {
-    stop(devices.current);
+    if (
+      devices.current.camera && devices.current.camera !== existing?.camera
+    )
+      stop({ camera: devices.current.camera });
+    if (devices.current.screen && devices.current.screen !== existing?.screen)
+      stop({ screen: devices.current.screen });
     devices.current = {};
   };
   useEffect(
@@ -78,9 +87,17 @@ function Setup({
   async function test() {
     work(true);
     try {
-      stop({ camera: devices.current.camera });
       result(undefined);
-      const stream = await camera();
+      const old = existing?.camera;
+      const oldStatus = old ? status({ camera: old }) : undefined;
+      const stream =
+        old && oldStatus?.camera && oldStatus.microphone
+          ? old
+          : await (async () => {
+              if (old) stop({ camera: old });
+              stop({ camera: devices.current.camera });
+              return camera();
+            })();
       if (!active.current) {
         stop({ camera: stream });
         return;
@@ -177,7 +194,9 @@ function Setup({
               <button
                 onClick={() =>
                   act(async () => {
-                    stop({ screen: devices.current.screen });
+                    stop({
+                      screen: devices.current.screen || existing?.screen,
+                    });
                     const s = await screen();
                     if (!active.current) {
                       stop({ screen: s });
@@ -977,6 +996,7 @@ function Run({ t }: { t: Row }) {
       {modal === "restore" && (
         <Setup
           p={{ ...p, retention: t.consent.retention }}
+          existing={devices}
           resume={(d) => {
             attach(d);
             show("");

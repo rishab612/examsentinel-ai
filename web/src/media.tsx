@@ -25,14 +25,27 @@ export async function camera() {
     throw Error(
       "Camera and microphone access requires HTTPS in a supported desktop browser.",
     );
-  return navigator.mediaDevices.getUserMedia({
-    audio: true,
-    video: {
-      width: { ideal: 640 },
-      height: { ideal: 480 },
-      frameRate: { ideal: 15 },
-    },
-  });
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: {
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: 15 },
+      },
+    });
+  } catch (e) {
+    const name = (e as DOMException)?.name;
+    if (name === "NotAllowedError" || name === "SecurityError")
+      throw Error(
+        "Camera or microphone permission is blocked. Allow both for this site and retry.",
+      );
+    if (name === "NotReadableError" || name === "AbortError")
+      throw Error(
+        "Could not start the camera. Close Zoom, Teams, another browser tab, or any camera app, then retry.",
+      );
+    throw Error("Could not start the camera and microphone. Check your device and retry.");
+  }
 }
 export async function screen() {
   if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia)
