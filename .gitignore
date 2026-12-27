@@ -20,3 +20,5 @@ coverage/
 web/public/wasm/
 ExamSentinel-AI-source.zip
 web/dist-phone/
+
+.vercel/
