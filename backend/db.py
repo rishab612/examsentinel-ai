@@ -288,8 +288,26 @@ class Delivery(Scoped, Base):
     amount: Mapped[int | None]
     currency: Mapped[str] = col(default="")
 
+sqlite_url = URL.startswith("sqlite:")
+engine_options = {"pool_pre_ping": True}
+if not sqlite_url:
+    # Vercel may keep several warm function instances alive. SQLAlchemy's
+    # defaults (5 pooled + 10 overflow connections per instance) can exhaust
+    # Supabase's small session-pooler quota very quickly. Keep one reusable
+    # connection per instance and fail promptly instead of hanging a request.
+    engine_options.update(
+        pool_size=1,
+        max_overflow=0,
+        pool_timeout=10,
+        pool_recycle=300,
+        pool_use_lifo=True,
+    )
+    # Supabase's transaction pooler (port 6543) does not support psycopg's
+    # automatic prepared-statement cache across pooled connections.
+    if ":6543/" in URL:
+        engine_options["connect_args"] = {"prepare_threshold": None}
 
-engine = create_engine(URL, pool_pre_ping=True)
+engine = create_engine(URL, **engine_options)
 sqlite = engine.dialect.name == "sqlite"
 if sqlite:
 
