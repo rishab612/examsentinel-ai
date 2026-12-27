@@ -24,7 +24,7 @@ The free tiers are for testing. Render web services sleep when idle and Supabase
 5. Set the secret environment values in the Render dashboard:
 
    - `MIGRATION_DATABASE_URL`: Supabase owner URL, used only during deploy.
-   - `DATABASE_URL`: the same Supabase URL changed to the `examsentinel_runtime` username and password. Use session-pooler mode when direct connections are unavailable on your network.
+   - `DATABASE_URL`: a Supabase session-pooler URL using `examsentinel_runtime.<project-ref>` as the username and the role password. Supabase requires the project-ref suffix for custom roles through the shared pooler. Use port `5432` (session mode), not transaction mode, because the app sets a tenant-local session variable.
    - `DB_APP_PASSWORD`: the same runtime role password.
    - `PUBLIC_ORIGIN`: `https://<service-name>.onrender.com`.
    - `EVIDENCE_KEY`: output of `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
