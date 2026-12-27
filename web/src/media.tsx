@@ -21,6 +21,10 @@ export function Feed({ stream }: { stream: MediaStream }) {
   return <video ref={ref} autoPlay muted playsInline />;
 }
 export async function camera() {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
+    throw Error(
+      "Camera and microphone access requires HTTPS in a supported desktop browser.",
+    );
   return navigator.mediaDevices.getUserMedia({
     audio: true,
     video: {
@@ -31,6 +35,10 @@ export async function camera() {
   });
 }
 export async function screen() {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia)
+    throw Error(
+      "Screen sharing is unavailable on this device. Use desktop Chrome or Edge for this exam.",
+    );
   const s = await navigator.mediaDevices.getDisplayMedia({
     video: { frameRate: { ideal: 5 } },
     audio: false,
