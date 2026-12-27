@@ -45,8 +45,17 @@ if PROD and (
     or not ORIGIN.startswith("https://")
     or not os.getenv("SMTP_HOST")
 ):
+    missing = []
+    if not URL.startswith("postgresql"):
+        missing.append("DATABASE_URL")
+    if not key:
+        missing.append("EVIDENCE_KEY")
+    if not ORIGIN.startswith("https://"):
+        missing.append("PUBLIC_ORIGIN")
+    if not os.getenv("SMTP_HOST"):
+        missing.append("SMTP_HOST")
     raise RuntimeError(
-        "Configure PostgreSQL, HTTPS origin, evidence key and SMTP before production."
+        "Missing or invalid production environment variables: " + ", ".join(missing)
     )
 if PROD and not os.getenv("MAIL_FROM"):
     raise RuntimeError("Set a sender address")
