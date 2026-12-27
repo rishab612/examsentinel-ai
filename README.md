@@ -52,6 +52,7 @@ New installations contain no seeded users, assessments or metrics. The demo and 
 |[Operations](ops/runbook.md) · [optional desktop design](ops/secure-client.md)|Linux, external integrations, backup and recovery|
 |[QA](qa/verification.md) · [backend tests](backend/tests) · [browser tests](web/tests)|Traceability, results, defects and unverified requirements|
 |[Free online deployment](docs/deploy-free.md) · [Render blueprint](render.yaml)|Supabase PostgreSQL plus Render test deployment|
+|[Vercel deployment](docs/deploy-vercel.md) · [Vercel entrypoint](app.py)|Single-origin Vercel FastAPI + React deployment with Supabase|
 
 ## Development and verification
 
