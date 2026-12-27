@@ -50,12 +50,20 @@ async def lifespan(app):
                 raise RuntimeError("Use a restricted runtime role")
             if db.scalar(text("SELECT max(version) FROM schema_revision")) != 3:
                 raise RuntimeError("Apply migrations before serving")
+    # Vercel functions are short-lived and may scale horizontally. A perpetual
+    # sweep thread in every warm function creates competing database sessions
+    # and can exhaust Supabase's connection quota. Run maintenance only in the
+    # long-lived self-hosted process; production deployments can invoke sweep
+    # from a scheduled job instead.
     stop = threading.Event()
-    thread = threading.Thread(target=worker, args=(stop,), daemon=True)
-    thread.start()
+    thread = None
+    if not os.getenv("VERCEL"):
+        thread = threading.Thread(target=worker, args=(stop,), daemon=True)
+        thread.start()
     yield
-    stop.set()
-    thread.join(timeout=10)
+    if thread:
+        stop.set()
+        thread.join(timeout=10)
 
 
 app = FastAPI(
