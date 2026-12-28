@@ -22,8 +22,8 @@ jobs:
           # was marked failed by a transient GitHub API rate limit.
           run_id=52366420157
           mkdir -p release-assets/windows release-assets/macos
-          gh run download "$run_id" --name windows-installer --dir release-assets/windows
-          gh run download "$run_id" --name macos-installer --dir release-assets/macos
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name windows-installer --dir release-assets/windows
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name macos-installer --dir release-assets/macos
 
       - name: Publish public release
         env:
@@ -31,4 +31,4 @@ jobs:
         shell: bash
         run: |
           mapfile -t files < <(find release-assets -type f -print)
-          gh release create "${GITHUB_REF_NAME}" "${files[@]}" --generate-notes
+          gh release create "${GITHUB_REF_NAME}" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes
