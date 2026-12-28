@@ -1,0 +1,39 @@
+{
+  "name": "examsentinel-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ExamSentinel AI secure examination client",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ai.examsentinel.desktop",
+    "productName": "ExamSentinel AI",
+    "asar": true,
+    "files": [
+      "src/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        "dmg"
+      ]
+    }
+  }
+}

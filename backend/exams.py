@@ -5,12 +5,13 @@ import random
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import Field
 from sqlalchemy import select
 
 from .auth import Body, Ctx, Message, Name, deliver, get, pick, require
 from .db import (
+    DESKTOP_REQUIRED,
     ORIGIN,
     Assignment,
     Attempt,
@@ -143,6 +144,7 @@ class Ready(Body):
     camera: bool = False
     microphone: bool = False
     screen: bool = False
+    desktop: bool = False
 
 
 class Save(Body):
@@ -422,8 +424,15 @@ def identity(id: str, b: Decision, c: Ctx):
 
 
 @router.post("/assignments/{id}/start")
-def start(id: str, b: Ready, c: Ctx):
+def start(id: str, b: Ready, c: Ctx, request: Request):
     c.allow("candidate")
+    if DESKTOP_REQUIRED:
+        require(
+            b.desktop
+            and request.headers.get("x-examsentinel-desktop") == "1",
+            "Open this exam in the ExamSentinel desktop app",
+            409,
+        )
     a = get(c.s, Assignment, id)
     require(a.candidate == c.u.id)
     v = get(c.s, Version, a.version)

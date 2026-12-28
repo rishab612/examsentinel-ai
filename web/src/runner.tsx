@@ -67,6 +67,10 @@ function Setup({
   const media = p.level !== "Basic",
     advanced = ["Advanced", "Ultra"].includes(p.level);
   const retention = me!.org.retention;
+  const desktopRequired = !!me!.org.desktop_required;
+  const desktopReady =
+    !desktopRequired ||
+    !!(window as any).examSentinelDesktop?.isDesktopClient;
   const cleanup = () => {
     if (
       devices.current.camera && devices.current.camera !== existing?.camera
@@ -83,7 +87,11 @@ function Setup({
     },
     [],
   );
-  const allowed = checked && agree && (!media || (quality?.ok && shared));
+  const allowed =
+    checked &&
+    agree &&
+    desktopReady &&
+    (!media || (quality?.ok && shared));
   async function test() {
     work(true);
     try {
@@ -125,6 +133,7 @@ function Setup({
       consent: agree,
       retention,
       level: p.level,
+      desktop: !!(window as any).examSentinelDesktop?.isDesktopClient,
       ...status(d),
     });
     if (!active.current) {
@@ -166,6 +175,12 @@ function Setup({
               decide your grade. {me!.org.practice ? "This practice copy does not use the webcam, microphone or screen sharing." : "Contact support for alternatives."}
           </p>
         </div>
+        {desktopRequired && !desktopReady && (
+          <div role="alert" className="notice">
+            This exam must be opened in the ExamSentinel desktop app. Download
+            and launch the app, then open the exam there.
+          </div>
+        )}
         <label>
           <input
             type="checkbox"

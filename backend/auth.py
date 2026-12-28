@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from sqlalchemy import delete
 
 from .db import (
+    DESKTOP_REQUIRED,
     HOME,
     ORIGIN,
     PROD,
@@ -176,7 +177,8 @@ Ctx = Annotated[Context, Depends(current, scope="function")]
 def info(c):
     return dict(
         user=pick(c.u, "id name role email department") | {"mfa": bool(c.u.otp)},
-        org=pick(c.o, "name slug retention color plan"),
+        org=pick(c.o, "name slug retention color plan")
+        | {"desktop_required": DESKTOP_REQUIRED},
         csrf=c.csrf,
     )
 

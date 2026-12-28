@@ -25,6 +25,11 @@ from sqlalchemy.orm import mapped_column as col
 if os.getenv("APP_ENV") != "test":
     load_dotenv()
 PROD = os.getenv("APP_ENV") == "production"
+DESKTOP_REQUIRED = PROD and os.getenv("DESKTOP_REQUIRED", "0").lower() not in {
+    "0",
+    "false",
+    "no",
+}
 # Serverless runtimes have a read-only home directory. Their temporary folder
 # is suitable only for a development fallback; production must use Postgres.
 default_home = "/tmp/examsentinel" if os.getenv("VERCEL") else Path.home() / ".examsentinel"

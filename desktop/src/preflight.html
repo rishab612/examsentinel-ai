@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ExamSentinel AI</title>
+    <style>
+      :root { font-family: Inter, system-ui, sans-serif; color: #102a43; background: #f4f7fb; }
+      body { min-height: 100vh; display: grid; place-items: center; margin: 0; }
+      main { width: min(680px, calc(100% - 48px)); background: white; padding: 42px; border-radius: 18px; box-shadow: 0 16px 50px #102a4318; }
+      h1 { margin-top: 0; }
+      button { border: 0; border-radius: 9px; padding: 12px 18px; font-size: 15px; cursor: pointer; background: #2359e9; color: white; }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .row { display: flex; gap: 12px; align-items: center; }
+      .ok { color: #087f5b; }
+      .bad { color: #b42318; }
+      li { margin: 8px 0; }
+      small { color: #52606d; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ExamSentinel AI</h1>
+      <p>Before the examination begins, close listed meeting, recording, remote-access, and chat applications.</p>
+      <p id="status">Checking this computer…</p>
+      <ul id="blocked"></ul>
+      <div class="row">
+        <button id="refresh">Check again</button>
+        <button id="start" disabled>Open examination</button>
+      </div>
+      <p><small>This client blocks start while a listed application is running. It does not silently close applications or inspect unrelated files.</small></p>
+    </main>
+    <script>
+      const status = document.querySelector("#status");
+      const list = document.querySelector("#blocked");
+      const start = document.querySelector("#start");
+      async function check() {
+        const result = await window.examSentinelDesktop.checkProcesses();
+        list.replaceChildren(...result.blocked.map((name) => {
+          const item = document.createElement("li");
+          item.textContent = name;
+          return item;
+        }));
+        start.disabled = !result.ok;
+        status.textContent = result.ok
+          ? "Computer check passed."
+          : "Close the listed applications, then check again.";
+        status.className = result.ok ? "ok" : "bad";
+      }
+      document.querySelector("#refresh").addEventListener("click", check);
+      start.addEventListener("click", async () => {
+        start.disabled = true;
+        const result = await window.examSentinelDesktop.openExam();
+        if (!result.ok) await check();
+      });
+      check();
+    </script>
+  </body>
+</html>
