@@ -1,0 +1,33 @@
+name: Publish latest desktop release
+
+on:
+  push:
+    tags:
+      - "desktop-publish-*"
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download latest successful desktop builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          run_id=$(gh run list --workflow desktop.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$run_id"
+          mkdir -p release-assets/windows release-assets/macos
+          gh run download "$run_id" --name windows-installer --dir release-assets/windows
+          gh run download "$run_id" --name macos-installer --dir release-assets/macos
+
+      - name: Publish public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mapfile -t files < <(find release-assets -type f -print)
+          gh release create "${GITHUB_REF_NAME}" "${files[@]}" --generate-notes
