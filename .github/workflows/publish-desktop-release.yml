@@ -14,16 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download latest successful desktop builds
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          # The desktop build jobs passed in this run; only its release step
-          # was marked failed by a transient GitHub API rate limit.
-          run_id=52366420157
-          mkdir -p release-assets/windows release-assets/macos
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name windows-installer --dir release-assets/windows
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name macos-installer --dir release-assets/macos
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          github-token: ${{ github.token }}
+          run-id: 52366420157
+          path: release-assets/windows
+
+      - name: Download macOS build
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-installer
+          github-token: ${{ github.token }}
+          run-id: 52366420157
+          path: release-assets/macos
 
       - name: Publish public release
         env:
