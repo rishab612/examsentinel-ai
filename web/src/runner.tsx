@@ -548,6 +548,7 @@ function Run({ t }: { t: Row }) {
     [messages, update] = useState<Row[]>([]),
     [seen, visit] = useState([0]),
     [conflict, problem] = useState(""),
+    [candidateWarning, setCandidateWarning] = useState(""),
     [busy, work] = useState(false),
     [, redraw] = useState(0);
   const offset = useRef(t.server * 1000 - Date.now()),
@@ -571,7 +572,32 @@ function Run({ t }: { t: Row }) {
       notify("Tab storage unavailable. Keep this window open.", true);
     }
   }
+  const warningTimer = useRef<number>(0);
+  const warningText: Record<string, string> = {
+    "tab hidden": "Warning: switching tabs is recorded. Return to the exam tab.",
+    "focus lost": "Warning: keep the exam window active during the examination.",
+    "fullscreen exit": "Warning: fullscreen was exited. Return to fullscreen.",
+    "face absent": "Warning: your face is not visible. Center your face in the camera.",
+    "prolonged absence": "Warning: you have been away from the camera for too long.",
+    "multiple faces": "Warning: more than one face was detected in the camera view.",
+    "orientation away": "Warning: keep your face directed toward the exam screen.",
+    "cell phone": "Warning: a phone-like object was detected in the camera view.",
+    book: "Warning: a book-like object was detected in the camera view.",
+    laptop: "Warning: another laptop-like object was detected in the camera view.",
+    "audio noise": "Warning: voice or unusual audio was detected. Keep the room quiet.",
+    "voice activity": "Warning: voice activity was detected. Keep the room quiet.",
+    "share stopped": "Warning: screen sharing stopped. Restore monitoring to continue.",
+  };
   function report(kind: string, confidence?: number, duration?: number) {
+    const warning = warningText[kind];
+    if (warning) {
+      setCandidateWarning(warning);
+      clearTimeout(warningTimer.current);
+      warningTimer.current = window.setTimeout(
+        () => setCandidateWarning(""),
+        8000,
+      );
+    }
     if (!navigator.onLine) {
       sessionStorage.setItem(key + "/disconnected", "1");
       return;
@@ -818,6 +844,11 @@ function Run({ t }: { t: Row }) {
             <div role="alert" className="notice">
               Proctor warning ·{" "}
               {messages.filter((m) => m.kind === "warn").at(-1)!.message}
+            </div>
+          )}
+          {candidateWarning && (
+            <div role="alert" className="notice">
+              {candidateWarning}
             </div>
           )}
           {conflict && clock.state === "running" && remaining > 0 && (
