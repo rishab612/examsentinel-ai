@@ -292,11 +292,19 @@ class Delivery(Scoped, Base):
 sqlite_url = URL.startswith("sqlite:")
 engine_options = {"pool_pre_ping": True}
 if not sqlite_url:
-    # Vercel may keep several warm function instances alive, and this app also
-    # runs a maintenance worker. A process-local QueuePool can either exhaust
-    # Supabase's small session-pooler quota or deadlock when the worker holds
-    # the only pooled connection. Close each connection when its request ends.
-    engine_options["poolclass"] = NullPool
+    # Vercel may keep several warm function instances alive. The maintenance
+    # worker is disabled there, so reuse one warm connection for fast API calls
+    # and allow one temporary overflow slot for concurrent media uploads.
+    if os.getenv("VERCEL"):
+        engine_options.update(
+            pool_size=1,
+            max_overflow=1,
+            pool_timeout=10,
+            pool_recycle=300,
+            pool_use_lifo=True,
+        )
+    else:
+        engine_options["poolclass"] = NullPool
     # Supabase's transaction pooler (port 6543) does not support psycopg's
     # automatic prepared-statement cache across pooled connections.
     if ":6543/" in URL:
