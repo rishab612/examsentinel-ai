@@ -1,10 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
   "buildCommand": "if [ -n \"$MIGRATION_DATABASE_URL\" ]; then PYTHONPATH=. python ops/provision.py; fi && npm --prefix web ci --no-audit --no-fund && npm --prefix web run build",
   "outputDirectory": "web/dist",
   "functions": {
     "app.py": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "regions": ["hnd1"]
     }
   }
 }
