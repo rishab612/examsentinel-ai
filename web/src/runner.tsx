@@ -43,6 +43,8 @@ import {
 } from "./media";
 
 let transferred: Devices = {};
+const DESKTOP_DOWNLOADS =
+  "https://github.com/rishab612/examsentinel-ai/releases/latest";
 function Setup({
   p,
   close,
@@ -178,7 +180,8 @@ function Setup({
         {desktopRequired && !desktopReady && (
           <div role="alert" className="notice">
             This exam must be opened in the ExamSentinel desktop app. Download
-            and launch the app, then open the exam there.
+            the Windows or macOS installer, install and launch it, then open
+            the exam there. <a href={DESKTOP_DOWNLOADS} target="_blank" rel="noreferrer">Download the desktop app</a>
           </div>
         )}
         <label>
