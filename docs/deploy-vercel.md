@@ -9,6 +9,7 @@ Vercel runs the FastAPI app and React bundle under one origin. Supabase provides
 3. Before deploying, add these Production environment variables:
 
    - `APP_ENV=production`
+   - `DESKTOP_REQUIRED=0` until the Windows/macOS installers are published; set it to `1` afterward to require the desktop client at launch
    - `DATA_DIR=/tmp/examsentinel`
    - `PUBLIC_ORIGIN=https://<your-project>.vercel.app`
    - `MIGRATION_DATABASE_URL`: the Supabase owner PostgreSQL URI
