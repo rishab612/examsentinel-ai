@@ -12,13 +12,22 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            artifact: windows-installer
-          - os: macos-latest
-            artifact: macos-installer
-    runs-on: ${{ matrix.os }}
+          - runner: windows-latest
+            artifact: windows-x64-installer
+            script: dist:win:x64
+            kind: windows
+          - runner: macos-15
+            artifact: macos-arm64-installer
+            script: dist:mac:arm64
+            kind: macos
+          - runner: macos-15-intel
+            artifact: macos-x64-installer
+            script: dist:mac:x64
+            kind: macos
+    runs-on: ${{ matrix.runner }}
     defaults:
       run:
         working-directory: desktop
@@ -30,32 +39,23 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
-      - run: npm run dist
-      - uses: actions/upload-artifact@v4
+      - run: npm run ${{ matrix.script }}
+      - run: node checksums.mjs ${{ matrix.kind }}
+      - name: Upload Windows installer and checksum
+        if: matrix.kind == 'windows'
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: desktop/release/*
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/desktop-v')
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
+          if-no-files-found: error
+          path: |
+            desktop/release/*.exe
+            desktop/release/SHA256SUMS.txt
+      - name: Upload macOS installer and checksum
+        if: matrix.kind == 'macos'
+        uses: actions/upload-artifact@v4
         with:
-          path: release-assets
-      - name: Publish release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          mapfile -t files < <(find release-assets -type f -print)
-          for attempt in 1 2 3; do
-            if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-              gh release upload "${GITHUB_REF_NAME}" "${files[@]}" --clobber && exit 0
-            elif gh release create "${GITHUB_REF_NAME}" "${files[@]}" --generate-notes; then
-              exit 0
-            fi
-            sleep 30
-          done
-          exit 1
+          name: ${{ matrix.artifact }}
+          if-no-files-found: error
+          path: |
+            desktop/release/*.dmg
+            desktop/release/SHA256SUMS.txt
