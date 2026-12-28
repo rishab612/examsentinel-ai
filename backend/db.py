@@ -18,9 +18,9 @@ from sqlalchemy import (
     select,
     text,
 )
-from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, with_loader_criteria
 from sqlalchemy.orm import mapped_column as col
+from sqlalchemy.pool import NullPool
 
 if os.getenv("APP_ENV") != "test":
     load_dotenv()
