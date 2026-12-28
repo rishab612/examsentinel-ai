@@ -35,4 +35,10 @@ jobs:
         shell: bash
         run: |
           mapfile -t files < <(find release-assets -type f -print)
-          gh release create "${GITHUB_REF_NAME}" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes
+          for attempt in 1 2 3 4 5; do
+            if gh release create "${GITHUB_REF_NAME}" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes; then
+              exit 0
+            fi
+            sleep 60
+          done
+          exit 1
